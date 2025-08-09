@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Manager - Organize Your AI Prompts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <i class="fas fa-robot"></i>
+                AI Prompt Manager
+            </h1>
+            <div class="header-controls">
+                <button id="darkModeToggle" class="btn btn-icon" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="exportBtn" class="btn btn-secondary">
+                    <i class="fas fa-file-export"></i>
+                    Export
+                </button>
+                <button id="importBtn" class="btn btn-secondary">
+                    <i class="fas fa-file-import"></i>
+                    Import
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Search and Controls -->
+            <section class="search-section">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search prompts by keyword, tag, or category..." class="search-input">
+                </div>
+                <button id="addPromptBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add New Prompt
+                </button>
+            </section>
+
+            <!-- Categories -->
+            <section class="categories-section">
+                <h2>Categories</h2>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be populated here -->
+                </div>
+                <button id="addCategoryBtn" class="btn btn-outline">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Category
+                </button>
+            </section>
+
+            <!-- Prompts Grid -->
+            <section class="prompts-section">
+                <div class="section-header">
+                    <h2 id="promptsTitle">All Prompts</h2>
+                    <div class="prompts-controls">
+                        <select id="sortBy" class="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="alphabetical">A-Z</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="prompts-grid" id="promptsGrid">
+                    <!-- Prompt cards will be populated here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add/Edit Prompt Modal -->
+    <div id="promptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="promptModalTitle">Add New Prompt</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="promptForm">
+                    <input type="hidden" id="promptId">
+                    <div class="form-group">
+                        <label for="promptTitle">Title *</label>
+                        <input type="text" id="promptTitle" required placeholder="Enter prompt title">
+                    </div>
+                    <div class="form-group">
+                        <label for="promptText">Prompt Text *</label>
+                        <textarea id="promptText" rows="4" required placeholder="Enter your AI prompt here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptDescription">Description</label>
+                        <textarea id="promptDescription" rows="2" placeholder="Brief description of what this prompt does"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptCategory">Category *</label>
+                        <select id="promptCategory" required>
+                            <option value="">Select a category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptTags">Tags (comma separated)</label>
+                        <input type="text" id="promptTags" placeholder="tag1, tag2, tag3">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Prompt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Add New Category</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-group">
+                        <label for="categoryName">Category Name *</label>
+                        <input type="text" id="categoryName" required placeholder="Enter category name">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryColor">Color</label>
+                        <input type="color" id="categoryColor" value="#3b82f6">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryDescription">Description</label>
+                        <textarea id="categoryDescription" rows="2" placeholder="Brief description of this category"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Prompts</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-area">
+                    <p>Upload a JSON file to import your prompts</p>
+                    <input type="file" id="importFile" accept=".json" class="file-input">
+                    <button id="importFileBtn" class="btn btn-primary">Choose File</button>
+                    <div id="importFileName"></div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button id="confirmImportBtn" class="btn btn-primary" disabled>Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

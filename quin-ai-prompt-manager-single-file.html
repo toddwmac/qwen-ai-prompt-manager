@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt Manager - Organize Your AI Prompts</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* AI Prompt Manager Styles */
+
+        :root {
+            /* Light mode colors */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --accent-primary: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --spacing-2xl: 3rem;
+            
+            /* Border radius */
+            --radius-sm: 0.25rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* Dark mode variables */
+        body.dark-mode {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-md) 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: var(--spacing-sm);
+            align-items: center;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-primary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: var(--spacing-xs);
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .btn-icon:hover {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-small {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            font-size: 0.875rem;
+        }
+
+        /* Search Section */
+        .search-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+            margin: var(--spacing-xl) 0;
+            align-items: center;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: var(--spacing-md);
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) calc(var(--spacing-xl) + var(--spacing-md));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Categories Section */
+        .categories-section {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .categories-section h2 {
+            margin-bottom: var(--spacing-md);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .category-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+            border-color: var(--accent-primary);
+        }
+
+        .category-card.active {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-primary);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--category-color, var(--accent-primary));
+        }
+
+        .category-content h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .category-count {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            background-color: var(--bg-primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+        }
+
+        .category-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            position: absolute;
+            top: var(--spacing-sm);
+            right: var(--spacing-sm);
+        }
+
+        .category-card:hover .category-actions {
+            opacity: 1;
+        }
+
+        .category-all {
+            background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+            color: white;
+            border: none;
+        }
+
+        .category-all .category-content h3 {
+            color: white;
+        }
+
+        .category-all .category-count {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Prompts Section */
+        .prompts-section {
+            margin-bottom: var(--spacing-2xl);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .sort-select {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+
+        .prompts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+
+        .prompt-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .prompt-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .prompt-category {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--category-color, var(--accent-primary));
+            background-color: rgba(var(--category-color, var(--accent-primary)), 0.1);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            text-transform: uppercase;
+        }
+
+        .prompt-actions {
+            display: flex;
+            gap: var(--spacing-xs);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .prompt-card:hover .prompt-actions {
+            opacity: 1;
+        }
+
+        .prompt-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--text-primary);
+        }
+
+        .prompt-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: var(--spacing-sm);
+            flex-grow: 1;
+        }
+
+        .prompt-content-preview {
+            background-color: var(--bg-primary);
+            padding: var(--spacing-sm);
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .prompt-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .tag {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+        }
+
+        .no-tags {
+            color: var(--text-secondary);
+            font-style: italic;
+            font-size: 0.875rem;
+        }
+
+        .prompt-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .prompt-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: var(--spacing-2xl) var(--spacing-md);
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            margin-bottom: var(--spacing-md);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn var(--transition-normal);
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            margin: 5% auto;
+            padding: 0;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideIn var(--transition-normal);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: var(--spacing-xs);
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: var(--spacing-lg);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all var(--transition-fast);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-xl);
+        }
+
+        /* Import Modal */
+        .import-area {
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-md);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        #importFileName {
+            margin-top: var(--spacing-md);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: var(--spacing-xl);
+            right: var(--spacing-xl);
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-lg);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: all var(--transition-normal);
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast-info {
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header .container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .search-container {
+                width: 100%;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .prompts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+            
+            .toast-container {
+                top: var(--spacing-md);
+                right: var(--spacing-md);
+                left: var(--spacing-md);
+            }
+            
+            .toast {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 var(--spacing-sm);
+            }
+            
+            .header {
+                padding: var(--spacing-sm) 0;
+            }
+            
+            .logo {
+                font-size: 1.25rem;
+            }
+            
+            .btn {
+                padding: var(--spacing-sm);
+                font-size: 0.875rem;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            }
+            
+            .category-content h3 {
+                font-size: 0.875rem;
+            }
+            
+            .prompt-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--spacing-xs);
+            }
+            
+            .prompt-actions {
+                position: static;
+                opacity: 1;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Focus styles for accessibility */
+        .btn:focus,
+        .btn-icon:focus,
+        .search-input:focus,
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* Print styles */
+        @media print {
+            .header,
+            .search-section,
+            .categories-section,
+            .prompt-actions,
+            .category-actions,
+            .btn {
+                display: none;
+            }
+            
+            .prompt-card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">
+                <i class="fas fa-robot"></i>
+                AI Prompt Manager
+            </h1>
+            <div class="header-controls">
+                <button id="darkModeToggle" class="btn btn-icon" aria-label="Toggle dark mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="exportBtn" class="btn btn-secondary">
+                    <i class="fas fa-file-export"></i>
+                    Export
+                </button>
+                <button id="importBtn" class="btn btn-secondary">
+                    <i class="fas fa-file-import"></i>
+                    Import
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Search and Controls -->
+            <section class="search-section">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search prompts by keyword, tag, or category..." class="search-input">
+                </div>
+                <button id="addPromptBtn" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Add New Prompt
+                </button>
+            </section>
+
+            <!-- Categories -->
+            <section class="categories-section">
+                <h2>Categories</h2>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be populated here -->
+                </div>
+                <button id="addCategoryBtn" class="btn btn-outline">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Category
+                </button>
+            </section>
+
+            <!-- Prompts Grid -->
+            <section class="prompts-section">
+                <div class="section-header">
+                    <h2 id="promptsTitle">All Prompts</h2>
+                    <div class="prompts-controls">
+                        <select id="sortBy" class="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="alphabetical">A-Z</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="prompts-grid" id="promptsGrid">
+                    <!-- Prompt cards will be populated here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Add/Edit Prompt Modal -->
+    <div id="promptModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="promptModalTitle">Add New Prompt</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="promptForm">
+                    <input type="hidden" id="promptId">
+                    <div class="form-group">
+                        <label for="promptTitle">Title *</label>
+                        <input type="text" id="promptTitle" required placeholder="Enter prompt title">
+                    </div>
+                    <div class="form-group">
+                        <label for="promptText">Prompt Text *</label>
+                        <textarea id="promptText" rows="4" required placeholder="Enter your AI prompt here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptDescription">Description</label>
+                        <textarea id="promptDescription" rows="2" placeholder="Brief description of what this prompt does"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptCategory">Category *</label>
+                        <select id="promptCategory" required>
+                            <option value="">Select a category</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="promptTags">Tags (comma separated)</label>
+                        <input type="text" id="promptTags" placeholder="tag1, tag2, tag3">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Prompt</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="categoryModalTitle">Add New Category</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-group">
+                        <label for="categoryName">Category Name *</label>
+                        <input type="text" id="categoryName" required placeholder="Enter category name">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryColor">Color</label>
+                        <input type="color" id="categoryColor" value="#3b82f6">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryDescription">Description</label>
+                        <textarea id="categoryDescription" rows="2" placeholder="Brief description of this category"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Prompts</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-area">
+                    <p>Upload a JSON file to import your prompts</p>
+                    <input type="file" id="importFile" accept=".json" class="file-input">
+                    <button id="importFileBtn" class="btn btn-primary">Choose File</button>
+                    <div id="importFileName"></div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline modal-close">Cancel</button>
+                    <button id="confirmImportBtn" class="btn btn-primary" disabled>Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script>
+        // Utility functions for the AI Prompt Manager
+        class Utils {
+            // Generate unique ID
+            static generateId(prefix = 'item') {
+                return `${prefix}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            }
+
+            // Format date for display
+            static formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+            }
+
+            // Show toast notification
+            static showToast(message, type = 'info') {
+                const toastContainer = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                // Trigger animation
+                setTimeout(() => toast.classList.add('show'), 100);
+                
+                // Remove toast after delay
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.parentNode.removeChild(toast);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            // Copy text to clipboard
+            static copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showToast('Prompt copied to clipboard!', 'success');
+                }).catch(err => {
+                    this.showToast('Failed to copy prompt', 'error');
+                    console.error('Failed to copy: ', err);
+                });
+            }
+
+            // Validate form input
+            static validateForm(formData) {
+                const errors = [];
+                
+                // Check required fields
+                Object.keys(formData).forEach(key => {
+                    if (formData[key].required && !formData[key].value.trim()) {
+                        errors.push(`${formData[key].name} is required`);
+                    }
+                });
+                
+                return {
+                    isValid: errors.length === 0,
+                    errors
+                };
+            }
+
+            // Parse tags from comma-separated string
+            static parseTags(tagsString) {
+                // Handle null, undefined, or non-string values
+                if (!tagsString || typeof tagsString !== 'string') {
+                    return [];
+                }
+                return tagsString.split(',')
+                    .map(tag => tag.trim())
+                    .filter(tag => tag.length > 0);
+            }
+
+            // Format tags for display
+            static formatTags(tags) {
+                if (!tags || !Array.isArray(tags)) {
+                    return '';
+                }
+                return tags.join(', ');
+            }
+
+            // Debounce function for search optimization
+            static debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            // Sort prompts
+            static sortPrompts(prompts, sortBy) {
+                switch (sortBy) {
+                    case 'newest':
+                        return [...prompts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    case 'oldest':
+                        return [...prompts].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                    case 'alphabetical':
+                        return [...prompts].sort((a, b) => a.title.localeCompare(b.title));
+                    default:
+                        return prompts;
+                }
+            }
+
+            // Filter prompts based on search term
+            static filterPrompts(prompts, searchTerm, categoryId = null) {
+                if (!searchTerm && !categoryId) return prompts;
+                
+                return prompts.filter(prompt => {
+                    const matchesSearch = !searchTerm || 
+                        (prompt.title && prompt.title.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                        (prompt.description && prompt.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                        (prompt.tags && Array.isArray(prompt.tags) && prompt.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))) ||
+                        (prompt.text && prompt.text.toLowerCase().includes(searchTerm.toLowerCase()));
+                    
+                    const matchesCategory = !categoryId || prompt.categoryId === categoryId;
+                    
+                    return matchesSearch && matchesCategory;
+                });
+            }
+
+            // Export data as JSON file
+            static exportToJson(data, filename) {
+                const jsonStr = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                
+                // Clean up
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            }
+
+            // Import data from JSON file
+            static importFromJson(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const data = JSON.parse(event.target.result);
+                            resolve(data);
+                        } catch (error) {
+                            reject(new Error('Invalid JSON file'));
+                        }
+                    };
+                    reader.onerror = () => reject(new Error('Error reading file'));
+                    reader.readAsText(file);
+                });
+            }
+        }
+
+        // Data management for the AI Prompt Manager
+        class DataManager {
+            constructor() {
+                this.storageKey = 'aiPromptManager';
+                this.data = this.loadFromStorage() || {
+                    categories: [],
+                    prompts: []
+                };
+            }
+
+            // Load data from localStorage
+            loadFromStorage() {
+                try {
+                    const stored = localStorage.getItem(this.storageKey);
+                    return stored ? JSON.parse(stored) : null;
+                } catch (error) {
+                    console.error('Error loading from storage:', error);
+                    return null;
+                }
+            }
+
+            // Save data to localStorage
+            saveToStorage() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.data));
+                } catch (error) {
+                    console.error('Error saving to storage:', error);
+                }
+            }
+
+            // Get all categories
+            getCategories() {
+                return this.data.categories || [];
+            }
+
+            // Get all prompts
+            getPrompts() {
+                return this.data.prompts || [];
+            }
+
+            // Get category by ID
+            getCategoryById(id) {
+                return (this.data.categories || []).find(cat => cat.id === id);
+            }
+
+            // Add new category
+            addCategory(categoryData) {
+                const newCategory = {
+                    id: Utils.generateId('cat'),
+                    ...categoryData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.data.categories = this.data.categories || [];
+                this.data.categories.push(newCategory);
+                this.saveToStorage();
+                return newCategory;
+            }
+
+            // Update category
+            updateCategory(id, categoryData) {
+                const index = (this.data.categories || []).findIndex(cat => cat.id === id);
+                if (index !== -1) {
+                    this.data.categories[index] = {
+                        ...this.data.categories[index],
+                        ...categoryData,
+                        updatedAt: new Date().toISOString()
+                    };
+                    this.saveToStorage();
+                    return this.data.categories[index];
+                }
+                return null;
+            }
+
+            // Delete category
+            deleteCategory(id) {
+                // Remove category
+                this.data.categories = (this.data.categories || []).filter(cat => cat.id !== id);
+                
+                // Remove prompts in this category
+                this.data.prompts = (this.data.prompts || []).filter(prompt => prompt.categoryId !== id);
+                
+                this.saveToStorage();
+                return true;
+            }
+
+            // Add new prompt
+            addPrompt(promptData) {
+                const newPrompt = {
+                    id: Utils.generateId('prompt'),
+                    ...promptData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                this.data.prompts = this.data.prompts || [];
+                this.data.prompts.push(newPrompt);
+                this.saveToStorage();
+                return newPrompt;
+            }
+
+            // Update prompt
+            updatePrompt(id, promptData) {
+                const index = (this.data.prompts || []).findIndex(prompt => prompt.id === id);
+                if (index !== -1) {
+                    this.data.prompts[index] = {
+                        ...this.data.prompts[index],
+                        ...promptData,
+                        updatedAt: new Date().toISOString()
+                    };
+                    this.saveToStorage();
+                    return this.data.prompts[index];
+                }
+                return null;
+            }
+
+            // Delete prompt
+            deletePrompt(id) {
+                this.data.prompts = (this.data.prompts || []).filter(prompt => prompt.id !== id);
+                this.saveToStorage();
+                return true;
+            }
+
+            // Export all data
+            exportData() {
+                return {
+                    categories: this.data.categories || [],
+                    prompts: this.data.prompts || []
+                };
+            }
+
+            // Import data
+            importData(importedData) {
+                if (importedData.categories && importedData.prompts) {
+                    this.data = {
+                        categories: importedData.categories,
+                        prompts: importedData.prompts
+                    };
+                    this.saveToStorage();
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // UI management for the AI Prompt Manager
+        class UIManager {
+            constructor(dataManager) {
+                this.dataManager = dataManager;
+                this.currentCategoryId = null;
+                this.selectedImportFile = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.renderCategories();
+                this.renderPrompts();
+            }
+
+            setupEventListeners() {
+                // Dark mode toggle
+                const darkModeToggle = document.getElementById('darkModeToggle');
+                if (darkModeToggle) {
+                    darkModeToggle.addEventListener('click', () => this.toggleDarkMode());
+                }
+
+                // Search functionality
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', Utils.debounce((e) => {
+                        this.filterPrompts(e.target.value);
+                    }, 300));
+                }
+
+                // Sort functionality
+                const sortBy = document.getElementById('sortBy');
+                if (sortBy) {
+                    sortBy.addEventListener('change', (e) => {
+                        this.renderPrompts();
+                    });
+                }
+
+                // Add prompt button
+                const addPromptBtn = document.getElementById('addPromptBtn');
+                if (addPromptBtn) {
+                    addPromptBtn.addEventListener('click', () => this.openPromptModal());
+                }
+
+                // Add category button
+                const addCategoryBtn = document.getElementById('addCategoryBtn');
+                if (addCategoryBtn) {
+                    addCategoryBtn.addEventListener('click', () => this.openCategoryModal());
+                }
+
+                // Export button
+                const exportBtn = document.getElementById('exportBtn');
+                if (exportBtn) {
+                    exportBtn.addEventListener('click', () => this.exportData());
+                }
+
+                // Import button
+                const importBtn = document.getElementById('importBtn');
+                if (importBtn) {
+                    importBtn.addEventListener('click', () => this.openImportModal());
+                }
+
+                // Modal close buttons
+                document.querySelectorAll('.modal-close').forEach(button => {
+                    button.addEventListener('click', () => this.closeModal());
+                });
+
+                // Close modals when clicking outside
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) {
+                            this.closeModal();
+                        }
+                    });
+                });
+
+                // Prompt form submission
+                const promptForm = document.getElementById('promptForm');
+                if (promptForm) {
+                    promptForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.savePrompt();
+                    });
+                }
+
+                // Category form submission
+                const categoryForm = document.getElementById('categoryForm');
+                if (categoryForm) {
+                    categoryForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        this.saveCategory();
+                    });
+                }
+
+                // Import file selection
+                const importFileBtn = document.getElementById('importFileBtn');
+                const importFile = document.getElementById('importFile');
+                const confirmImportBtn = document.getElementById('confirmImportBtn');
+                
+                if (importFileBtn && importFile) {
+                    importFileBtn.addEventListener('click', () => importFile.click());
+                    importFile.addEventListener('change', (e) => this.handleFileSelect(e));
+                }
+                
+                if (confirmImportBtn) {
+                    confirmImportBtn.addEventListener('click', () => this.importData());
+                }
+            }
+
+            // Toggle dark mode
+            toggleDarkMode() {
+                document.body.classList.toggle('dark-mode');
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                
+                // Update icon
+                const icon = document.querySelector('#darkModeToggle i');
+                if (icon) {
+                    icon.className = isDarkMode ? 'fas fa-sun' : 'fas fa-moon';
+                }
+                
+                // Save preference
+                localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+            }
+
+            // Render categories
+            renderCategories() {
+                const categoriesGrid = document.getElementById('categoriesGrid');
+                if (!categoriesGrid) return;
+
+                const categories = this.dataManager.getCategories();
+                
+                // Add "All" category
+                let categoriesHTML = `
+                    <div class="category-card category-all ${!this.currentCategoryId ? 'active' : ''}" 
+                         data-category-id="">
+                        <div class="category-content">
+                            <h3>All Categories</h3>
+                            <span class="category-count">${this.dataManager.getPrompts().length}</span>
+                        </div>
+                    </div>
+                `;
+
+                categories.forEach(category => {
+                    const promptCount = this.dataManager.getPrompts()
+                        .filter(prompt => prompt.categoryId === category.id).length;
+                    
+                    categoriesHTML += `
+                        <div class="category-card" 
+                             data-category-id="${category.id}"
+                             style="--category-color: ${category.color}">
+                            <div class="category-content">
+                                <h3>${category.name}</h3>
+                                <span class="category-count">${promptCount}</span>
+                            </div>
+                            <div class="category-actions">
+                                <button class="btn-icon edit-category" data-category-id="${category.id}" title="Edit category">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon delete-category" data-category-id="${category.id}" title="Delete category">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                categoriesGrid.innerHTML = categoriesHTML;
+
+                // Add event listeners to category cards
+                document.querySelectorAll('.category-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (!e.target.closest('.category-actions')) {
+                            const categoryId = card.dataset.categoryId;
+                            this.selectCategory(categoryId);
+                        }
+                    });
+                });
+
+                // Add event listeners to edit/delete buttons
+                document.querySelectorAll('.edit-category').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const categoryId = button.dataset.categoryId;
+                        this.openCategoryModal(categoryId);
+                    });
+                });
+
+                document.querySelectorAll('.delete-category').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const categoryId = button.dataset.categoryId;
+                        this.deleteCategory(categoryId);
+                    });
+                });
+            }
+
+            // Select category
+            selectCategory(categoryId) {
+                this.currentCategoryId = categoryId || null;
+                this.renderCategories();
+                this.renderPrompts();
+            }
+
+            // Render prompts
+            renderPrompts() {
+                const promptsGrid = document.getElementById('promptsGrid');
+                const promptsTitle = document.getElementById('promptsTitle');
+                if (!promptsGrid || !promptsTitle) return;
+
+                let prompts = this.dataManager.getPrompts();
+                
+                // Filter by selected category
+                if (this.currentCategoryId) {
+                    prompts = prompts.filter(prompt => prompt.categoryId === this.currentCategoryId);
+                    const category = this.dataManager.getCategoryById(this.currentCategoryId);
+                    if (category) {
+                        promptsTitle.textContent = `${category.name} Prompts`;
+                    }
+                } else {
+                    promptsTitle.textContent = 'All Prompts';
+                }
+
+                // Apply search filter
+                const searchTerm = document.getElementById('searchInput')?.value || '';
+                prompts = Utils.filterPrompts(prompts, searchTerm, this.currentCategoryId);
+
+                // Apply sorting
+                const sortBy = document.getElementById('sortBy')?.value || 'newest';
+                prompts = Utils.sortPrompts(prompts, sortBy);
+
+                if (prompts.length === 0) {
+                    promptsGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>No prompts found</h3>
+                            <p>${searchTerm ? 'Try adjusting your search terms' : 'Add your first prompt to get started!'}</p>
+                            ${!searchTerm ? '<button id="addFirstPrompt" class="btn btn-primary">Add Prompt</button>' : ''}
+                        </div>
+                    `;
+                    
+                    // Add event listener to the add button if it exists
+                    const addFirstPrompt = document.getElementById('addFirstPrompt');
+                    if (addFirstPrompt) {
+                        addFirstPrompt.addEventListener('click', () => this.openPromptModal());
+                    }
+                    
+                    return;
+                }
+
+                let promptsHTML = '';
+                prompts.forEach(prompt => {
+                    const category = this.dataManager.getCategoryById(prompt.categoryId);
+                    const categoryColor = category ? category.color : '#6b7280';
+                    
+                    promptsHTML += `
+                        <div class="prompt-card" data-prompt-id="${prompt.id}">
+                            <div class="prompt-header">
+                                <div class="prompt-category" style="--category-color: ${categoryColor}">
+                                    ${category ? category.name : 'Uncategorized'}
+                                </div>
+                                <div class="prompt-actions">
+                                    <button class="btn-icon edit-prompt" data-prompt-id="${prompt.id}" title="Edit prompt">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon delete-prompt" data-prompt-id="${prompt.id}" title="Delete prompt">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h3 class="prompt-title">${prompt.title || 'Untitled Prompt'}</h3>
+                            <p class="prompt-description">${prompt.description || 'No description provided'}</p>
+                            <div class="prompt-content-preview">
+                                ${prompt.text ? prompt.text.substring(0, 150) + (prompt.text.length > 150 ? '...' : '') : 'No content'}
+                            </div>
+                            <div class="prompt-tags">
+                                ${prompt.tags && Array.isArray(prompt.tags) && prompt.tags.length > 0 ? 
+                                    prompt.tags.map(tag => `<span class="tag">${tag}</span>`).join('') : 
+                                    '<span class="no-tags">No tags</span>'
+                                }
+                            </div>
+                            <div class="prompt-footer">
+                                <span class="prompt-date">Created ${Utils.formatDate(prompt.createdAt)}</span>
+                                <button class="btn btn-small copy-prompt" data-prompt-text="${prompt.text ? prompt.text.replace(/"/g, '&quot;') : ''}" title="Copy prompt">
+                                    <i class="fas fa-copy"></i>
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                promptsGrid.innerHTML = promptsHTML;
+
+                // Add event listeners to prompt actions
+                document.querySelectorAll('.edit-prompt').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const promptId = button.dataset.promptId;
+                        this.openPromptModal(promptId);
+                    });
+                });
+
+                document.querySelectorAll('.delete-prompt').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const promptId = button.dataset.promptId;
+                        this.deletePrompt(promptId);
+                    });
+                });
+
+                document.querySelectorAll('.copy-prompt').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const promptText = button.dataset.promptText;
+                        if (promptText) {
+                            Utils.copyToClipboard(promptText);
+                        }
+                    });
+                });
+            }
+
+            // Filter prompts based on search
+            filterPrompts(searchTerm) {
+                this.renderPrompts();
+            }
+
+            // Open prompt modal
+            openPromptModal(promptId = null) {
+                const modal = document.getElementById('promptModal');
+                const title = document.getElementById('promptModalTitle');
+                const form = document.getElementById('promptForm');
+                
+                if (promptId) {
+                    // Edit existing prompt
+                    const prompt = this.dataManager.getPrompts().find(p => p.id === promptId);
+                    if (prompt) {
+                        title.textContent = 'Edit Prompt';
+                        document.getElementById('promptId').value = prompt.id || '';
+                        document.getElementById('promptTitle').value = prompt.title || '';
+                        document.getElementById('promptText').value = prompt.text || '';
+                        document.getElementById('promptDescription').value = prompt.description || '';
+                        document.getElementById('promptCategory').value = prompt.categoryId || '';
+                        document.getElementById('promptTags').value = Utils.formatTags(prompt.tags || []);
+                    }
+                } else {
+                    // Add new prompt
+                    title.textContent = 'Add New Prompt';
+                    form.reset();
+                    document.getElementById('promptId').value = '';
+                }
+                
+                // Populate categories dropdown
+                this.populateCategoryDropdown();
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Populate category dropdown
+            populateCategoryDropdown() {
+                const select = document.getElementById('promptCategory');
+                if (!select) return;
+                
+                const categories = this.dataManager.getCategories();
+                select.innerHTML = '<option value="">Select a category</option>';
+                
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.id || '';
+                    option.textContent = category.name || 'Unnamed Category';
+                    select.appendChild(option);
+                });
+            }
+
+            // Save prompt - FIXED VERSION
+            savePrompt() {
+                const form = document.getElementById('promptForm');
+                if (!form) return;
+                
+                // Get form values directly from elements
+                const titleInput = document.getElementById('promptTitle');
+                const textInput = document.getElementById('promptText');
+                const descriptionInput = document.getElementById('promptDescription');
+                const categorySelect = document.getElementById('promptCategory');
+                const tagsInput = document.getElementById('promptTags');
+                const idInput = document.getElementById('promptId');
+                
+                // Get values and trim whitespace
+                const title = titleInput ? titleInput.value.trim() : '';
+                const text = textInput ? textInput.value.trim() : '';
+                const description = descriptionInput ? descriptionInput.value.trim() : '';
+                const categoryId = categorySelect ? categorySelect.value : '';
+                const tagsString = tagsInput ? tagsInput.value : '';
+                const promptId = idInput ? idInput.value : '';
+                
+                console.log('Form values:', { title, text, categoryId }); // Debug log
+                
+                // Validate required fields with better error messages
+                if (!title || title.length === 0) {
+                    Utils.showToast('Please enter a title for your prompt', 'error');
+                    return;
+                }
+                
+                if (!text || text.length === 0) {
+                    Utils.showToast('Please enter the prompt text', 'error');
+                    return;
+                }
+                
+                if (!categoryId || categoryId.length === 0) {
+                    Utils.showToast('Please select a category', 'error');
+                    return;
+                }
+                
+                // Safely parse tags
+                const tags = Utils.parseTags(tagsString);
+                
+                const promptData = {
+                    title: title,
+                    text: text,
+                    description: description,
+                    categoryId: categoryId,
+                    tags: tags
+                };
+                
+                try {
+                    if (promptId && promptId.length > 0) {
+                        // Update existing prompt
+                        this.dataManager.updatePrompt(promptId, promptData);
+                        Utils.showToast('Prompt updated successfully!', 'success');
+                    } else {
+                        // Add new prompt
+                        this.dataManager.addPrompt(promptData);
+                        Utils.showToast('Prompt added successfully!', 'success');
+                    }
+                    
+                    this.closeModal();
+                    this.renderCategories();
+                    this.renderPrompts();
+                } catch (error) {
+                    Utils.showToast('Error saving prompt: ' + error.message, 'error');
+                    console.error('Error saving prompt:', error);
+                }
+            }
+
+            // Delete prompt
+            deletePrompt(promptId) {
+                if (confirm('Are you sure you want to delete this prompt?')) {
+                    try {
+                        this.dataManager.deletePrompt(promptId);
+                        Utils.showToast('Prompt deleted successfully!', 'success');
+                        this.renderCategories();
+                        this.renderPrompts();
+                    } catch (error) {
+                        Utils.showToast('Error deleting prompt', 'error');
+                        console.error('Error deleting prompt:', error);
+                    }
+                }
+            }
+
+            // Open category modal
+            openCategoryModal(categoryId = null) {
+                const modal = document.getElementById('categoryModal');
+                const title = document.getElementById('categoryModalTitle');
+                const form = document.getElementById('categoryForm');
+                
+                if (categoryId) {
+                    // Edit existing category
+                    const category = this.dataManager.getCategoryById(categoryId);
+                    if (category) {
+                        title.textContent = 'Edit Category';
+                        document.getElementById('categoryId').value = category.id || '';
+                        document.getElementById('categoryName').value = category.name || '';
+                        document.getElementById('categoryColor').value = category.color || '#3b82f6';
+                        document.getElementById('categoryDescription').value = category.description || '';
+                    }
+                } else {
+                    // Add new category
+                    title.textContent = 'Add New Category';
+                    form.reset();
+                    document.getElementById('categoryId').value = '';
+                    document.getElementById('categoryColor').value = '#3b82f6';
+                }
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+
+            // Save category
+            saveCategory() {
+                const form = document.getElementById('categoryForm');
+                if (!form) return;
+                
+                // Get form values directly from elements
+                const nameInput = document.getElementById('categoryName');
+                const colorInput = document.getElementById('categoryColor');
+                const descriptionInput = document.getElementById('categoryDescription');
+                const idInput = document.getElementById('categoryId');
+                
+                const name = nameInput ? nameInput.value.trim() : '';
+                const color = colorInput ? colorInput.value : '#3b82f6';
+                const description = descriptionInput ? descriptionInput.value.trim() : '';
+                const categoryId = idInput ? idInput.value : '';
+                
+                // Validate required fields
+                if (!name || name.length === 0) {
+                    Utils.showToast('Please enter a category name', 'error');
+                    return;
+                }
+                
+                const categoryData = {
+                    name: name,
+                    color: color,
+                    description: description
+                };
+                
+                try {
+                    if (categoryId && categoryId.length > 0) {
+                        // Update existing category
+                        this.dataManager.updateCategory(categoryId, categoryData);
+                        Utils.showToast('Category updated successfully!', 'success');
+                    } else {
+                        // Add new category
+                        this.dataManager.addCategory(categoryData);
+                        Utils.showToast('Category added successfully!', 'success');
+                    }
+                    
+                    this.closeModal();
+                    this.renderCategories();
+                    this.renderPrompts();
+                } catch (error) {
+                    Utils.showToast('Error saving category: ' + error.message, 'error');
+                    console.error('Error saving category:', error);
+                }
+            }
+
+            // Delete category
+            deleteCategory(categoryId) {
+                if (confirm('Are you sure you want to delete this category? All prompts in this category will also be deleted.')) {
+                    try {
+                        this.dataManager.deleteCategory(categoryId);
+                        Utils.showToast('Category deleted successfully!', 'success');
+                        this.renderCategories();
+                        this.renderPrompts();
+                    } catch (error) {
+                        Utils.showToast('Error deleting category', 'error');
+                        console.error('Error deleting category:', error);
+                    }
+                }
+            }
+
+            // Open import modal
+            openImportModal() {
+                const modal = document.getElementById('importModal');
+                if (!modal) return;
+                
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Reset import state
+                const importFile = document.getElementById('importFile');
+                const importFileName = document.getElementById('importFileName');
+                const confirmImportBtn = document.getElementById('confirmImportBtn');
+                
+                if (importFile) importFile.value = '';
+                if (importFileName) importFileName.textContent = '';
+                if (confirmImportBtn) confirmImportBtn.disabled = true;
+                
+                this.selectedImportFile = null;
+            }
+
+            // Handle file selection for import
+            handleFileSelect(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const importFileName = document.getElementById('importFileName');
+                    const confirmImportBtn = document.getElementById('confirmImportBtn');
+                    
+                    if (importFileName) importFileName.textContent = file.name;
+                    if (confirmImportBtn) confirmImportBtn.disabled = false;
+                    this.selectedImportFile = file;
+                }
+            }
+
+            // Import data
+            async importData() {
+                if (!this.selectedImportFile) {
+                    Utils.showToast('Please select a file to import', 'error');
+                    return;
+                }
+                
+                try {
+                    const data = await Utils.importFromJson(this.selectedImportFile);
+                    if (this.dataManager.importData(data)) {
+                        Utils.showToast('Data imported successfully!', 'success');
+                        this.closeModal();
+                        this.renderCategories();
+                        this.renderPrompts();
+                    } else {
+                        Utils.showToast('Invalid data format', 'error');
+                    }
+                } catch (error) {
+                    Utils.showToast('Error importing: ' + error.message, 'error');
+                }
+            }
+
+            // Export data
+            exportData() {
+                try {
+                    const data = this.dataManager.exportData();
+                    Utils.exportToJson(data, 'ai-prompts-export.json');
+                    Utils.showToast('Data exported successfully!', 'success');
+                } catch (error) {
+                    Utils.showToast('Error exporting data', 'error');
+                    console.error('Error exporting ', error);
+                }
+            }
+
+            // Close modal
+            closeModal() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+                document.body.style.overflow = 'auto';
+                
+                // Reset forms
+                const promptForm = document.getElementById('promptForm');
+                const categoryForm = document.getElementById('categoryForm');
+                
+                if (promptForm) promptForm.reset();
+                if (categoryForm) categoryForm.reset();
+                
+                // Clear selected import file
+                this.selectedImportFile = null;
+            }
+        }
+
+        // Main application entry point for AI Prompt Manager
+        class App {
+            constructor() {
+                this.dataManager = new DataManager();
+                this.uiManager = null;
+                this.init();
+            }
+
+            async init() {
+                try {
+                    // Initialize UI manager
+                    this.uiManager = new UIManager(this.dataManager);
+                    
+                    // Apply dark mode preference
+                    this.applyDarkModePreference();
+                    
+                    // Show welcome message if first time
+                    this.showWelcomeMessage();
+                    
+                    // Add some default categories and prompts if empty
+                    this.addDefaultData();
+                } catch (error) {
+                    console.error('Error initializing app:', error);
+                    Utils.showToast('Error initializing application', 'error');
+                }
+            }
+
+            applyDarkModePreference() {
+                const darkModePreference = localStorage.getItem('darkMode');
+                if (darkModePreference === 'enabled') {
+                    document.body.classList.add('dark-mode');
+                    const icon = document.querySelector('#darkModeToggle i');
+                    if (icon) {
+                        icon.className = 'fas fa-sun';
+                    }
+                }
+            }
+
+            showWelcomeMessage() {
+                const hasSeenWelcome = localStorage.getItem('hasSeenWelcome');
+                if (!hasSeenWelcome) {
+                    Utils.showToast('Welcome to AI Prompt Manager! 🎉', 'success');
+                    localStorage.setItem('hasSeenWelcome', 'true');
+                }
+            }
+            
+            addDefaultData() {
+                // Add default categories if none exist
+                if (this.dataManager.getCategories().length === 0) {
+                    this.dataManager.addCategory({
+                        name: "Writing",
+                        color: "#3b82f6",
+                        description: "Prompts for creative writing and content creation"
+                    });
+                    this.dataManager.addCategory({
+                        name: "Coding",
+                        color: "#10b981",
+                        description: "Programming and development related prompts"
+                    });
+                    this.dataManager.addCategory({
+                        name: "Research",
+                        color: "#8b5cf6",
+                        description: "Research and analysis prompts"
+                    });
+                }
+                
+                // Add a sample prompt if none exist
+                if (this.dataManager.getPrompts().length === 0) {
+                    const categories = this.dataManager.getCategories();
+                    if (categories.length > 0) {
+                        this.dataManager.addPrompt({
+                            title: "Creative Story Generator",
+                            text: "Write a short story that begins with: 'The old lighthouse had been abandoned for decades, but tonight, its beacon was blinking again.' Include elements of mystery and supernatural phenomena.",
+                            description: "Generate mysterious stories with supernatural elements",
+                            categoryId: categories[0].id,
+                            tags: ["story", "mystery", "supernatural"]
+                        });
+                    }
+                }
+                
+                // Refresh UI
+                if (this.uiManager) {
+                    this.uiManager.renderCategories();
+                    this.uiManager.renderPrompts();
+                }
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                window.app = new App();
+            } catch (error) {
+                console.error('Error initializing app:', error);
+                // Show a simple error message to the user
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 20px;
+                    right: 20px;
+                    background: #fee;
+                    color: #c33;
+                    padding: 20px;
+                    border-radius: 8px;
+                    border: 1px solid #fcc;
+                    z-index: 9999;
+                    font-family: sans-serif;
+                `;
+                errorDiv.innerHTML = `
+                    <h3>Application Error</h3>
+                    <p>There was an error loading the AI Prompt Manager. Please check the console for details.</p>
+                `;
+                document.body.appendChild(errorDiv);
+            }
+        });
+
+        // Make classes available globally for debugging
+        window.Utils = Utils;
+        window.DataManager = DataManager;
+        window.UIManager = UIManager;
+        window.App = App;
+    </script>
+</body>
+</html>
